@@ -38,6 +38,9 @@
       "redirectUris": [
         "http://localhost:8180/realms/soa/broker/campus-demo/endpoint"
       ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8180/realms/soa/broker/campus-demo/endpoint/logout_response"
+      },
       "webOrigins": [],
       "defaultClientScopes": [
         "basic",
