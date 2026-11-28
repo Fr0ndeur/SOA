@@ -33,3 +33,12 @@ Release/
 *.pch
 *.ipch
 *.idb
+
+# Downloaded local model weights
+/Lab4/models/
+
+# Local copies of the published reports
+/Lab1/*_ЛАБ1_СОА.docx
+/Lab1/*_ЛАБ1_СОА.pdf
+/Lab[2-6]/Protocol.docx
+/Lab[2-6]/Protocol.pdf
