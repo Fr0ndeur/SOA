@@ -1,0 +1,559 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Сервіс виклику таксі",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vehicles": {
+      "get": {
+        "tags": [
+          "Автопарк"
+        ],
+        "summary": "List Vehicles",
+        "operationId": "list_vehicles_vehicles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VehicleView"
+                  },
+                  "type": "array",
+                  "title": "Response List Vehicles Vehicles Get"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid JSON from dependent service"
+          },
+          "503": {
+            "description": "Dependent service unavailable"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Автопарк"
+        ],
+        "summary": "Register Vehicle",
+        "operationId": "register_vehicle_vehicles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Plate already registered"
+          },
+          "502": {
+            "description": "Invalid JSON from dependent service"
+          },
+          "503": {
+            "description": "Dependent service unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rides": {
+      "post": {
+        "tags": [
+          "Поїздки"
+        ],
+        "summary": "Order Ride",
+        "operationId": "order_ride_rides_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RideInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RideView"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Replay of the existing order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RideView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No available vehicle or request ID conflict"
+          },
+          "502": {
+            "description": "Invalid JSON from dependent service"
+          },
+          "503": {
+            "description": "Dependent service unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rides/{ride_id}": {
+      "get": {
+        "tags": [
+          "Поїздки"
+        ],
+        "summary": "Get Ride",
+        "operationId": "get_ride_rides__ride_id__get",
+        "parameters": [
+          {
+            "name": "ride_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Ride Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RideView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ride not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rides/{ride_id}/complete": {
+      "post": {
+        "tags": [
+          "Поїздки"
+        ],
+        "summary": "Complete Ride",
+        "operationId": "complete_ride_rides__ride_id__complete_post",
+        "parameters": [
+          {
+            "name": "ride_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Ride Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RideView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ride not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loyalty/{customer_id}": {
+      "get": {
+        "tags": [
+          "Лояльність"
+        ],
+        "summary": "Get Loyalty",
+        "operationId": "get_loyalty_loyalty__customer_id__get",
+        "parameters": [
+          {
+            "name": "customer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,40}$",
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyView"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid JSON from dependent service"
+          },
+          "503": {
+            "description": "Dependent service unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LoyaltyView": {
+        "properties": {
+          "customer_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,40}$",
+            "title": "Customer Id"
+          },
+          "completed_rides": {
+            "type": "integer",
+            "title": "Completed Rides"
+          },
+          "bonuses": {
+            "type": "integer",
+            "title": "Bonuses"
+          },
+          "rides_until_next_bonus": {
+            "type": "integer",
+            "title": "Rides Until Next Bonus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "customer_id",
+          "completed_rides",
+          "bonuses",
+          "rides_until_next_bonus"
+        ],
+        "title": "LoyaltyView"
+      },
+      "RideInput": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "customer_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,40}$",
+            "title": "Customer Id"
+          },
+          "pickup": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Pickup"
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Destination"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "customer_id",
+          "pickup",
+          "destination"
+        ],
+        "title": "RideInput"
+      },
+      "RideView": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "customer_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,40}$",
+            "title": "Customer Id"
+          },
+          "pickup": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Pickup"
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Destination"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "vehicle_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Vehicle Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "assigned",
+              "completed"
+            ],
+            "title": "Status"
+          },
+          "loyalty_delivery": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "delivered",
+                  "blocked"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loyalty Delivery"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "customer_id",
+          "pickup",
+          "destination",
+          "id",
+          "vehicle_id",
+          "status",
+          "loyalty_delivery"
+        ],
+        "title": "RideView"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VehicleInput": {
+        "properties": {
+          "plate": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 4,
+            "title": "Plate"
+          },
+          "driver": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Driver"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Model"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plate",
+          "driver",
+          "model"
+        ],
+        "title": "VehicleInput"
+      },
+      "VehicleView": {
+        "properties": {
+          "plate": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 4,
+            "title": "Plate"
+          },
+          "driver": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Driver"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Model"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plate",
+          "driver",
+          "model",
+          "id"
+        ],
+        "title": "VehicleView"
+      }
+    }
+  }
+}

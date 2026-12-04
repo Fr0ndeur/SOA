@@ -1,0 +1,202 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fleet",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vehicles": {
+      "get": {
+        "summary": "List Vehicles",
+        "operationId": "list_vehicles_vehicles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VehicleView"
+                  },
+                  "type": "array",
+                  "title": "Response List Vehicles Vehicles Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Register Vehicle",
+        "operationId": "register_vehicle_vehicles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Plate already registered"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VehicleInput": {
+        "properties": {
+          "plate": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 4,
+            "title": "Plate"
+          },
+          "driver": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Driver"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Model"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plate",
+          "driver",
+          "model"
+        ],
+        "title": "VehicleInput"
+      },
+      "VehicleView": {
+        "properties": {
+          "plate": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 4,
+            "title": "Plate"
+          },
+          "driver": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Driver"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Model"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plate",
+          "driver",
+          "model",
+          "id"
+        ],
+        "title": "VehicleView"
+      }
+    }
+  }
+}

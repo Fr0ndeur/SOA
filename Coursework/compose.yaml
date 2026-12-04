@@ -1,0 +1,51 @@
+name: soa-coursework-taxi
+
+x-app: &app
+  image: soa-coursework-taxi:local
+  build: .
+  healthcheck:
+    test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+    interval: 3s
+    timeout: 3s
+    retries: 12
+
+services:
+  fleet:
+    <<: *app
+    command: ["uvicorn", "fleet:app", "--host", "0.0.0.0"]
+    environment:
+      DB_PATH: /data/fleet.sqlite3
+    volumes:
+      - fleet-data:/data
+  loyalty:
+    <<: *app
+    command: ["uvicorn", "loyalty:app", "--host", "0.0.0.0"]
+    environment:
+      DB_PATH: /data/loyalty.sqlite3
+    volumes:
+      - loyalty-data:/data
+  dispatch:
+    <<: *app
+    command: ["uvicorn", "dispatch:app", "--host", "0.0.0.0"]
+    environment:
+      DB_PATH: /data/dispatch.sqlite3
+      FLEET_URL: http://fleet:8000
+      LOYALTY_URL: http://loyalty:8000
+    volumes:
+      - dispatch-data:/data
+    ports:
+      - "127.0.0.1:8044:8000"
+    depends_on:
+      fleet: {condition: service_healthy}
+      loyalty: {condition: service_healthy}
+
+volumes:
+  fleet-data:
+  loyalty-data:
+  dispatch-data:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${TAXI_SUBNET:-10.205.44.0/24}
