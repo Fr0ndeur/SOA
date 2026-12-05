@@ -1,0 +1,12 @@
+groups:
+  - name: taxi-outbox
+    rules:
+      - alert: TaxiOutboxPending
+        expr: taxi_outbox_events{state="pending"} > 0
+        for: 10s
+        annotations:
+          summary: "Taxi completion delivery is pending"
+      - alert: TaxiOutboxBlocked
+        expr: taxi_outbox_events{state="blocked"} > 0
+        annotations:
+          summary: "Taxi completion was rejected by the downstream contract"

@@ -1,0 +1,30 @@
+services:
+  dispatch:
+    ports: !reset []
+  edge:
+    image: soa-coursework-taxi:local
+    build: .
+    command: ["uvicorn", "edge:app", "--host", "0.0.0.0"]
+    environment:
+      JWT_ISSUER: http://localhost:8144/realms/taxi
+      JWKS_URL: http://keycloak:8080/realms/taxi/protocol/openid-connect/certs
+    ports:
+      - "127.0.0.1:8044:8000"
+    depends_on:
+      dispatch: {condition: service_healthy}
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.1
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: http://localhost:8144
+    volumes:
+      - ./integration/taxi-realm.json:/opt/keycloak/data/import/taxi-realm.json:ro
+    ports:
+      - "127.0.0.1:8144:8080"
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    volumes:
+      - ./integration/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./integration/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "127.0.0.1:9044:9090"
