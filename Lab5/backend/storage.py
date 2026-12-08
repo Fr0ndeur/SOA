@@ -7,6 +7,10 @@ from contextlib import contextmanager
 
 DB = os.getenv('DB_PATH', '/data/service.db')
 
+
+def prepare_database():
+    os.makedirs(os.path.dirname(DB) or '.', exist_ok=True)
+
 @contextmanager
 def transaction():
     db = sqlite3.connect(DB, timeout=15)

@@ -20,8 +20,7 @@ services:
       retries: 30
   profiles:
     build: ./backend
-    environment:
-      ROLE: profiles
+    command: [uvicorn, "profiles.app:app", --host, 0.0.0.0, --port, "8000"]
     volumes:
     - profiles-data:/data
   tracking:
