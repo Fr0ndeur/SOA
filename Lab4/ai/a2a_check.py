@@ -1,4 +1,3 @@
-"""Discover producer and consumer, delegate one real session, inspect Task lifecycle."""
 import json
 import os
 

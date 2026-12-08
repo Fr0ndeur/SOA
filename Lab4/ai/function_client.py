@@ -83,7 +83,6 @@ def live(tools, prompt, model, budget, tool_limit=3, context=8192):
                    'then create_session. After all three calls, summarize their actual outputs; '
                    'do not call more tools.')
     history = [{'role': 'system', 'content': instruction}, {"role": "user", "content": prompt}]
-    # No redirects, environment proxies, downloads, or automatic retries.
     with httpx.Client(base_url=origin, timeout=httpx.Timeout(180, connect=5),
                       follow_redirects=False, trust_env=False) as client:
         version = ollama_json(client, 'GET', '/api/version')

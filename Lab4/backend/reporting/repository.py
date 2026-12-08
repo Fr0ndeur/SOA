@@ -21,7 +21,6 @@ def project(event, *, emit_result=True):
     with transaction() as db:
         if db.execute('SELECT 1 FROM inbox WHERE id=?', (event['id'],)).fetchone():
             return 'duplicate'
-        # Fail before inserting the projection, just as a database write failure.
         try:
             db.execute('SAVEPOINT projection_write')
             if event.get('fail'):

@@ -24,7 +24,6 @@ def create(event):
 
 def finish(event, failed):
     with transaction() as db:
-        # This conditional update is the idempotent compensation.
         db.execute('UPDATE sessions SET status=? WHERE id=? AND status=?',
                    ('compensated' if failed else 'completed', event['id'], 'pending'))
 

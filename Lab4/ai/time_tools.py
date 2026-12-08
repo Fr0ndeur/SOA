@@ -1,4 +1,3 @@
-"""The same REST boundary is used by function calling, MCP and A2A."""
 import json
 import os
 import re

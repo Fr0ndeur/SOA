@@ -236,5 +236,4 @@ if __name__ == "__main__":
     parser.add_argument("--role", choices=["producer", "consumer"], required=True)
     parser.add_argument("--port", type=int, required=True)
     args = parser.parse_args()
-    # Single-threaded execution keeps mutation limits deterministic for this local lab.
     HTTPServer(("0.0.0.0", args.port), handler_for(Agent(args.role))).serve_forever()

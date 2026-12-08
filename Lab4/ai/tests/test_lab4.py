@@ -1,4 +1,3 @@
-"""Focused adapter tests. REST fixture is a test double, never claimed as a live LLM."""
 import contextlib
 import io
 import json
@@ -22,7 +21,6 @@ LOCAL_MODEL = "qwen3:8b-q4_K_M"
 
 
 class OllamaFixture(BaseHTTPRequestHandler):
-    """Scripted protocol peer for tests only; never starts or downloads a model."""
     payloads = []
     mode = 'success'
 
