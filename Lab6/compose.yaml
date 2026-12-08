@@ -37,8 +37,8 @@ services:
         condition: service_healthy
   gateway:
     build: ./backend
+    command: [uvicorn, "gateway.app:app", --host, 0.0.0.0, --port, "8000"]
     environment:
-      ROLE: gateway
       SHARDS: '2'
     ports:
     - 127.0.0.1:8080:8000

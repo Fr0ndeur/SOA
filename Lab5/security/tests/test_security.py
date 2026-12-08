@@ -4,7 +4,6 @@ Run with the packages from Lab5/security/requirements.txt installed:
     python -m unittest discover -s security/tests -v
 """
 
-import importlib.util
 import json
 import sys
 import time
@@ -19,9 +18,10 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("lab5_proxy", ROOT / "proxy.py")
-gateway = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gateway)
+sys.path.insert(0, str(ROOT))
+
+import proxy as gateway
+import token_auth
 
 
 class SecurityChecks(unittest.TestCase):
@@ -32,14 +32,14 @@ class SecurityChecks(unittest.TestCase):
         cls.public = cls.private.public_key()
 
     def setUp(self):
-        self.keys = patch.object(gateway.jwks, "get_signing_key_from_jwt", return_value=SimpleNamespace(key=self.public))
+        self.keys = patch.object(token_auth.jwks, "get_signing_key_from_jwt", return_value=SimpleNamespace(key=self.public))
         self.keys.start()
         self.addCleanup(self.keys.stop)
         self.client = TestClient(gateway.app)
 
     def token(self, scope="profile:read", overrides=None, remove=(), key=None):
         now = int(time.time())
-        payload = {"sub": "user5", "iat": now, "exp": now + 120, "iss": gateway.ISSUER, "aud": gateway.AUDIENCE, "scope": scope}
+        payload = {"sub": "user5", "iat": now, "exp": now + 120, "iss": token_auth.ISSUER, "aud": token_auth.AUDIENCE, "scope": scope}
         payload.update(overrides or {})
         for name in remove:
             payload.pop(name, None)
@@ -110,7 +110,7 @@ class SecurityChecks(unittest.TestCase):
             async def __aexit__(self, *args):
                 return False
         fake.request = request
-        with patch.object(gateway.httpx, "AsyncClient", return_value=Upstream()):
+        with patch.object(httpx, "AsyncClient", return_value=Upstream()):
             response = self.client.get("/users/5", headers={**self.auth(), "Origin": "https://cad.kpi.ua"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"id": 5})
