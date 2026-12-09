@@ -25,9 +25,7 @@ services:
     - profiles-data:/data
   tracking:
     build: ./backend
-    environment:
-      ROLE: tracking
-      RELIABLE: '1'
+    command: [uvicorn, "tracking.app:app", --host, 0.0.0.0, --port, "8000"]
     volumes:
     - tracking-data:/data
     depends_on:
