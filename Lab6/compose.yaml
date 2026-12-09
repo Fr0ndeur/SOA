@@ -47,9 +47,8 @@ services:
     - reporting1
   reporting0:
     build: ./backend
+    command: [uvicorn, "reporting.app:app", --host, 0.0.0.0, --port, "8000"]
     environment:
-      ROLE: reporting
-      RELIABLE: '1'
       SHARDS: '2'
       SHARD: '0'
       REPLICA: '0'
@@ -62,9 +61,8 @@ services:
         condition: service_healthy
   replica0:
     build: ./backend
+    command: [uvicorn, "reporting.app:app", --host, 0.0.0.0, --port, "8000"]
     environment:
-      ROLE: reporting
-      RELIABLE: '1'
       SHARDS: '2'
       SHARD: '0'
       REPLICA: '1'
@@ -77,9 +75,8 @@ services:
         condition: service_healthy
   reporting1:
     build: ./backend
+    command: [uvicorn, "reporting.app:app", --host, 0.0.0.0, --port, "8000"]
     environment:
-      ROLE: reporting
-      RELIABLE: '1'
       SHARDS: '2'
       SHARD: '1'
       REPLICA: '0'
@@ -92,9 +89,8 @@ services:
         condition: service_healthy
   replica1:
     build: ./backend
+    command: [uvicorn, "reporting.app:app", --host, 0.0.0.0, --port, "8000"]
     environment:
-      ROLE: reporting
-      RELIABLE: '1'
       SHARDS: '2'
       SHARD: '1'
       REPLICA: '1'

@@ -33,9 +33,7 @@ services:
         condition: service_healthy
   reporting:
     build: ./backend
-    environment:
-      ROLE: reporting
-      RELIABLE: '1'
+    command: [uvicorn, "reporting.app:app", --host, 0.0.0.0, --port, "8000"]
     volumes:
     - reporting-data:/data
     depends_on:
